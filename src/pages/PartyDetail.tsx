@@ -185,6 +185,7 @@ function AddTxnModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { user } = useAuth();
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [txnDate, setTxnDate] = useState(new Date().toISOString().slice(0, 10));
@@ -193,6 +194,7 @@ function AddTxnModal({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!user) return;
     const n = parseFloat(amount);
     if (!n || n <= 0) {
       setErr('Amount must be greater than 0');
@@ -202,6 +204,7 @@ function AddTxnModal({
     setBusy(true);
     const { error } = await supabase.from('transactions').insert({
       business_id: businessId,
+      owner_id: user.id,
       party_id: partyId,
       entry_type: entryType,
       amount: n,

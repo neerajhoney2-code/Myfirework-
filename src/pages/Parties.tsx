@@ -125,7 +125,7 @@ export default function Parties() {
 }
 
 function AddPartyModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const { business } = useAuth();
+  const { business, user } = useAuth();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -137,11 +137,12 @@ function AddPartyModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!business) return;
+    if (!business || !user) return;
     setErr(null);
     setBusy(true);
     const { error } = await supabase.from('parties').insert({
       business_id: business.id,
+      owner_id: user.id,
       name,
       phone: phone || null,
       email: email || null,
